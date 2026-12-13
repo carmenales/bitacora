@@ -10,26 +10,27 @@ Cada tarea está pensada para una sesión de 1-2 horas y va en su propia rama.
 - [x] **T03** Diseño inicial en `DESIGN.md` (comandos, datos, módulos). *Hecho cuando:* está revisado.
 
 ## Fase 1. Diario
-- [ ] **T04** Comandos `add` y `list` con `clap`, sin guardar. *Hecho cuando:* `--help` los muestra.
+- [x] **T04** Comandos `add` y `list` con `clap`, sin guardar. *Hecho cuando:* `--help` los muestra.
 - [ ] **T05** Modelo de entrada (texto y fecha) con `chrono`. *Hecho cuando:* tiene un test.
 - [ ] **T06** Guardar y leer en fichero, ruta según `BITA_DATA`. *Hecho cuando:* las notas persisten.
 - [ ] **T07** Manejo de errores sin `unwrap`. *Hecho cuando:* los fallos dan un mensaje claro.
 - [ ] **T08** `list --fecha`. *Hecho cuando:* filtra por día y tiene tests.
+- [ ] **T09** Comandos `delete` y `update`.
 
 ## Fase 2. Procedimientos
-- [ ] **T09** Formato de plantilla (TOML) y un ejemplo inventado.
-- [ ] **T10** `proc list` y lectura de plantillas.
-- [ ] **T11** `proc start` con extras por departamento.
-- [ ] **T12** `proc check` y estado guardado.
+- [ ] **T10** Formato de plantilla (TOML) y un ejemplo inventado.
+- [ ] **T11** `proc list` y lectura de plantillas.
+- [ ] **T12** `proc start` con extras por departamento.
+- [ ] **T13** `proc check` y estado guardado.
 
 ## Fase 3. Búsqueda
-- [ ] **T13** Migrar el diario y el estado a SQLite (`rusqlite`).
-- [ ] **T14** `buscar` en diario y procedimientos.
-- [ ] **T15** Etiquetas de equipo y departamento.
+- [ ] **T14** Migrar el diario y el estado a SQLite (`rusqlite`).
+- [ ] **T15** `buscar` en diario y procedimientos.
+- [ ] **T16** Etiquetas de equipo y departamento.
 
 ## Fase 4. Interfaz
-- [ ] **T16** Pantalla principal con `ratatui`.
-- [ ] **T17** Marcar checklists desde la interfaz.
+- [ ] **T17** Pantalla principal con `ratatui`.
+- [ ] **T18** Marcar checklists desde la interfaz.
 
 ## Fase 5. Extras
 - [ ] Exportar a Markdown, copias de seguridad, compartir plantillas.
