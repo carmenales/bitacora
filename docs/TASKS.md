@@ -2,12 +2,12 @@
 
 Cada tarea está pensada para una sesión de 1-2 horas y va en su propia rama.
 
-**Siguiente paso:** T01
+**Siguiente paso:** T04
 
 ## Fase 0. Preparación
-- [ ] **T01** Instalar Rust y crear el proyecto. *Hecho cuando:* `cargo run` funciona.
-- [ ] **T02** Repo, rama `develop`, `.gitignore`, README, `cargo fmt` y `clippy`. *Hecho cuando:* no hay avisos.
-- [ ] **T03** Diseño inicial en `DESIGN.md` (comandos, datos, módulos). *Hecho cuando:* está revisado.
+- [x] **T01** Instalar Rust y crear el proyecto. *Hecho cuando:* `cargo run` funciona.
+- [x] **T02** Repo, rama `develop`, `.gitignore`, README, `cargo fmt` y `clippy`. *Hecho cuando:* no hay avisos.
+- [x] **T03** Diseño inicial en `DESIGN.md` (comandos, datos, módulos). *Hecho cuando:* está revisado.
 
 ## Fase 1. Diario
 - [ ] **T04** Comandos `add` y `list` con `clap`, sin guardar. *Hecho cuando:* `--help` los muestra.
