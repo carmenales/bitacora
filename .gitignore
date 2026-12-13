@@ -1,0 +1,14 @@
+# Compilación
+/target/
+/dist/
+
+# Snapshots pendientes de revisar (insta)
+*.snap.new
+*.pending-snap
+
+# Editores y sistema
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
