@@ -1,6 +1,8 @@
 use chrono::{DateTime, Local};
+use serde::{Deserialize, Serialize};
 use std::fmt;
 
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Entrada {
     pub fecha_hora: DateTime<Local>,
     pub texto: String,
@@ -48,5 +50,4 @@ mod tests {
         };
         assert_eq!(entrada.to_string(), "14-12-2026 09:12  Prueba");
     }
-
 }

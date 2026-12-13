@@ -1,6 +1,11 @@
-use clap::{Parser, Subcommand};
+use std::error::Error;
+use std::path::PathBuf;
 use std::process::ExitCode;
+use std::{env, fs, io};
 
+use clap::{Parser, Subcommand};
+
+mod almacen;
 mod diario;
 
 #[derive(Parser)]
@@ -28,20 +33,50 @@ fn unir_texto(palabras: &[String]) -> Option<String> {
     (!limpio.is_empty()).then(|| limpio.to_string())
 }
 
-fn main() -> ExitCode {
-    let cli = Cli::parse();
-    match cli.comando {
-        Comando::Add { texto } => {
-            let Some(texto) = unir_texto(&texto) else {
-                eprintln!("Error: el texto de la entrada no puede estar vacío.");
-                return ExitCode::FAILURE;
-            };
-            let entrada = diario::Entrada::nueva(texto);
-            println!("{entrada}");
-        }
-        Comando::List => println!("Mostrando entradas del diario..."),
+fn comprobar_ruta(ruta: &str) -> ExitCode {
+    let path = PathBuf::from(ruta);
+    if !path.exists() {
+        eprintln!("Error: el archivo de diario no existe: {}", path.display());
+        return ExitCode::FAILURE;
     }
     ExitCode::SUCCESS
+}
+
+/// Ruta del diario dentro de BITA_DATA; crea la carpeta si falta.
+fn ruta_diario() -> io::Result<PathBuf> {
+    let carpeta = env::var_os("BITA_DATA")
+        .filter(|v| !v.is_empty())
+        .ok_or_else(|| io::Error::other("define la variable BITA_DATA con la carpeta de datos"))?;
+    fs::create_dir_all(&carpeta)?;
+    Ok(PathBuf::from(carpeta).join("diario.jsonl"))
+}
+
+fn ejecutar(comando: Comando) -> Result<(), Box<dyn Error>> {
+    let ruta = ruta_diario()?;
+    match comando {
+        Comando::Add { texto } => {
+            let texto = unir_texto(&texto).ok_or("el texto no puede estar vacío")?;
+            almacen::guardar(&ruta, &diario::Entrada::nueva(texto))?;
+            println!("Anotado.");
+        }
+        Comando::List => {
+            for entrada in almacen::leer(&ruta)? {
+                println!("{entrada}");
+            }
+        }
+    }
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    let cli = Cli::parse();
+    match ejecutar(cli.comando) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(err) => {
+            eprintln!("Error: {err}");
+            ExitCode::FAILURE
+        }
+    }
 }
 
 #[cfg(test)]
