@@ -1,3 +1,4 @@
+use std::process::ExitCode;
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
@@ -10,57 +11,48 @@ struct Cli {
 #[derive(Subcommand)]
 enum Comando {
     /// Añade una entrada al diario
-    Add { content: Vec<String> },
-    /// Elimina una entrada del diario
-    Delete { id: u32 },
+    Add {
+        #[arg(required = true)]
+        texto: Vec<String>
+    },
     /// Muestra las entradas
-    List,
-    /// Actualiza una entrada del diario
-    Update { id: u32, content: Vec<String>},
-    /// Busca entradas que contengan una palabra clave
-    Search { keyword: String },
-    /// Exporta las entradas del diario a un archivo
-    Export { filename: String },
-    /// Importa entradas desde un archivo
-    Import { filename: String },
+    List,    
 }
 
-fn main() {
+/// Une las palabras; devuelve None si no queda texto.
+fn unir_texto(palabras: &[String]) -> Option<String> {
+    let unido = palabras.join(" ");
+    let limpio = unido.trim();
+    (!limpio.is_empty()).then(|| limpio.to_string())
+}
+
+fn main() -> ExitCode {
     let cli = Cli::parse();
     match cli.comando {
-        Comando::Add { content } => {
-            let texto = content.join(" ");
-            let texto = texto.trim();
-            if texto.is_empty() {
+        Comando::Add { texto } => {
+            let Some(texto) = unir_texto(&texto) else {
                 eprintln!("Error: el texto de la entrada no puede estar vacío.");
-            } else {
-                println!("Añadiendo entrada al diario: {}", texto);
-            }
+                return ExitCode::FAILURE;
+            };
+            println!("Añadiendo entrada al diario: {texto}");
         }
-        Comando::Delete { id } => {
-            println!("Eliminando entrada con ID: {}", id);
-            // TODO: Añadir la lógica para eliminar una entrada del diario
-        }
-        Comando::List => {
-            println!("Mostrando entradas del diario...");
-            // TODO: Añadir la lógica para mostrar las entradas del diario
-        }
-        Comando::Update { id, content } => {
-            let texto = content.join(" ").trim();
-            println!("Actualizando entrada con ID: {}", id);
-            // TODO: Añadir la lógica para actualizar una entrada del diario
-        }
-        Comando::Search { keyword } => {
-            println!("Buscando entradas que contengan: {}", keyword);
-            // TODO: Añadir la lógica para buscar entradas en el diario
-        }
-        Comando::Export { filename } => {
-            println!("Exportando entradas a: {}", filename);
-            // TODO: Añadir la lógica para exportar entradas del diario
-        }
-        Comando::Import { filename } => {
-            println!("Importando entradas desde: {}", filename);
-            // TODO: Añadir la lógica para importar entradas al diario
-        }
+        Comando::List => println!("Mostrando entradas del diario..."),
+    }
+    ExitCode::SUCCESS
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn une_las_palabras() {
+        let palabras = ["cambiada".to_string(), "pantalla".to_string()];
+        assert_eq!(unir_texto(&palabras), Some("cambiada pantalla".to_string()));
+    }
+
+    #[test]
+    fn rechaza_solo_espacios() {
+        assert_eq!(unir_texto(&["   ".to_string()]), None);
     }
 }
