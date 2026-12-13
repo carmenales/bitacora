@@ -1,5 +1,7 @@
-use std::process::ExitCode;
 use clap::{Parser, Subcommand};
+use std::process::ExitCode;
+
+mod diario;
 
 #[derive(Parser)]
 #[command(version, about)]
@@ -13,10 +15,10 @@ enum Comando {
     /// Añade una entrada al diario
     Add {
         #[arg(required = true)]
-        texto: Vec<String>
+        texto: Vec<String>,
     },
     /// Muestra las entradas
-    List,    
+    List,
 }
 
 /// Une las palabras; devuelve None si no queda texto.
@@ -34,7 +36,8 @@ fn main() -> ExitCode {
                 eprintln!("Error: el texto de la entrada no puede estar vacío.");
                 return ExitCode::FAILURE;
             };
-            println!("Añadiendo entrada al diario: {texto}");
+            let entrada = diario::Entrada::nueva(texto);
+            println!("{entrada}");
         }
         Comando::List => println!("Mostrando entradas del diario..."),
     }
