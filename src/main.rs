@@ -6,6 +6,7 @@ use std::{env, fs, io};
 use clap::{Parser, Subcommand};
 
 mod almacen;
+mod config;
 mod diario;
 
 #[derive(Parser)]
@@ -33,26 +34,9 @@ fn unir_texto(palabras: &[String]) -> Option<String> {
     (!limpio.is_empty()).then(|| limpio.to_string())
 }
 
-fn comprobar_ruta(ruta: &str) -> ExitCode {
-    let path = PathBuf::from(ruta);
-    if !path.exists() {
-        eprintln!("Error: el archivo de diario no existe: {}", path.display());
-        return ExitCode::FAILURE;
-    }
-    ExitCode::SUCCESS
-}
-
-/// Ruta del diario dentro de BITA_DATA; crea la carpeta si falta.
-fn ruta_diario() -> io::Result<PathBuf> {
-    let carpeta = env::var_os("BITA_DATA")
-        .filter(|v| !v.is_empty())
-        .ok_or_else(|| io::Error::other("define la variable BITA_DATA con la carpeta de datos"))?;
-    fs::create_dir_all(&carpeta)?;
-    Ok(PathBuf::from(carpeta).join("diario.jsonl"))
-}
-
 fn ejecutar(comando: Comando) -> Result<(), Box<dyn Error>> {
-    let ruta = ruta_diario()?;
+    let config = config::cargar_configuracion()?;
+    let ruta = config.path.join(config.file);
     match comando {
         Comando::Add { texto } => {
             let texto = unir_texto(&texto).ok_or("el texto no puede estar vacío")?;
