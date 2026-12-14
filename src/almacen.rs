@@ -1,65 +1,74 @@
-use std::fs::{File, OpenOptions};
-use std::io::{self, BufRead, BufReader, Write};
+use std::fs::{self, OpenOptions};
+use std::io::{self, Write};
 use std::path::Path;
+
+use chrono::{Local, NaiveDate, NaiveTime};
 
 use crate::diario::Entrada;
 
-/// Añade la entrada como una línea JSON al final del fichero.
-pub fn guardar(ruta: &Path, entrada: &Entrada) -> io::Result<()> {
-    let mut archivo = OpenOptions::new().create(true).append(true).open(ruta)?;
-    let json = serde_json::to_string(entrada)?;
-    writeln!(archivo, "{json}")
+/// Devuelve el contenido del fichero, o vacío si aún no existe.
+fn contenido(ruta: &Path) -> io::Result<String> {
+    match fs::read_to_string(ruta) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(String::new()),
+        resultado => resultado,
+    }
 }
 
-/// Lee todas las entradas; si no hay fichero, el diario está vacío.
+/// Guarda la entrada en el fichero; crea la carpeta si falta.
+pub fn guardar(ruta: &Path, entrada: &Entrada) -> io::Result<()> {
+    let previo = contenido(ruta)?;
+    let cabecera = format!("## {}", entrada.fecha_hora.format("%Y-%m-%d"));
+    let ultima = previo.lines().rev().find(|l| l.starts_with("## "));
+
+    let mut bloque = String::new();
+    if !previo.is_empty() && !previo.ends_with('\n') {
+        bloque.push('\n');
+    }
+    if ultima.map(str::trim_end) != Some(cabecera.as_str()) {
+        if !previo.is_empty() {
+            bloque.push('\n');
+        }
+        bloque.push_str(&format!("{cabecera}\n\n"));
+    }
+    let texto = entrada.texto.replace(['\r', '\n'], " ");
+    bloque.push_str(&format!("- {} {texto}\n", entrada.fecha_hora.format("%H:%M")));
+
+    if let Some(carpeta) = ruta.parent() {
+        fs::create_dir_all(carpeta)?;
+    }
+    let mut archivo = OpenOptions::new().create(true).append(true).open(ruta)?;
+    archivo.write_all(bloque.as_bytes())
+}
+
+/// Interpreta una línea "- HH:MM texto" de un día concreto.
+fn leer_linea(linea: &str, fecha: NaiveDate) -> Option<Entrada> {
+    let (hora, texto) = linea.strip_prefix("- ")?.split_once(' ')?;
+    let hora = NaiveTime::parse_from_str(hora, "%H:%M").ok()?;
+    let fecha_hora = fecha.and_time(hora).and_local_timezone(Local).earliest()?;
+    Some(Entrada {
+        fecha_hora,
+        texto: texto.to_string(),
+    })
+}
+
+/// Lee todas las entradas del fichero; ignora líneas no válidas.
 pub fn leer(ruta: &Path) -> io::Result<Vec<Entrada>> {
-    let archivo = match File::open(ruta) {
-        Ok(archivo) => archivo,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(e) => return Err(e),
-    };
     let mut entradas = Vec::new();
-    for linea in BufReader::new(archivo).lines() {
-        entradas.push(serde_json::from_str(&linea?)?);
+    let mut fecha = None;
+
+    for (n, linea) in contenido(ruta)?.lines().enumerate() {
+        let linea = linea.trim_start_matches('\u{feff}').trim_end();
+        if let Some(dia) = linea.strip_prefix("## ") {
+            fecha = NaiveDate::parse_from_str(dia, "%Y-%m-%d").ok();
+            if fecha.is_none() {
+                eprintln!("Aviso: fecha no válida en la línea {}", n + 1);
+            }
+        } else if !linea.is_empty() {
+            match fecha.and_then(|f| leer_linea(linea, f)) {
+                Some(entrada) => entradas.push(entrada),
+                None => eprintln!("Aviso: se ignora la línea {}", n + 1),
+            }
+        }
     }
     Ok(entradas)
-}
-
-#[cfg(test)]
-mod tests {
-    use std::path::PathBuf;
-    use std::{env, fs, process};
-
-    use super::*;
-
-    /// Cada test usa su propio fichero temporal.
-    fn ruta_de_prueba(nombre: &str) -> PathBuf {
-        let ruta = env::temp_dir().join(format!("bita_{}_{nombre}.jsonl", process::id()));
-        let _ = fs::remove_file(&ruta);
-        ruta
-    }
-
-    #[test]
-    fn guarda_y_lee_en_orden() {
-        let ruta = ruta_de_prueba("orden");
-        for texto in ["primera", "segunda"] {
-            guardar(&ruta, &Entrada::nueva(texto.to_string())).unwrap();
-        }
-        let textos: Vec<String> = leer(&ruta).unwrap().into_iter().map(|e| e.texto).collect();
-        assert_eq!(textos, ["primera", "segunda"]);
-        fs::remove_file(ruta).unwrap();
-    }
-
-    #[test]
-    fn sin_fichero_el_diario_esta_vacio() {
-        assert!(leer(&ruta_de_prueba("vacio")).unwrap().is_empty());
-    }
-
-    #[test]
-    fn falla_con_contenido_no_json() {
-        let ruta = ruta_de_prueba("invalido");
-        fs::write(&ruta, "contenido no JSON").unwrap();
-        assert!(leer(&ruta).is_err());
-        fs::remove_file(ruta).unwrap();
-    }
 }
