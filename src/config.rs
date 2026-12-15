@@ -38,3 +38,14 @@ pub fn cargar_configuracion() -> Result<Config, Box<dyn Error>> {
     config.path = base.join(&config.path);
     Ok(config)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn carga_configuracion_por_defecto() {
+        let config = cargar_configuracion().unwrap();
+        assert_eq!(config.file, "diario.md");
+    }
+}
