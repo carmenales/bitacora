@@ -1,6 +1,10 @@
-use clap::{Parser, Subcommand};
+use std::error::Error;
 use std::process::ExitCode;
 
+use clap::{Parser, Subcommand};
+
+mod almacen;
+mod config;
 mod diario;
 
 #[derive(Parser)]
@@ -28,20 +32,33 @@ fn unir_texto(palabras: &[String]) -> Option<String> {
     (!limpio.is_empty()).then(|| limpio.to_string())
 }
 
+fn ejecutar(comando: Comando) -> Result<(), Box<dyn Error>> {
+    let config = config::cargar_configuracion()?;
+    let ruta = config.path.join(config.file);
+    match comando {
+        Comando::Add { texto } => {
+            let texto = unir_texto(&texto).ok_or("el texto no puede estar vacío")?;
+            almacen::guardar(&ruta, &diario::Entrada::nueva(texto))?;
+            println!("Anotado.");
+        }
+        Comando::List => {
+            for entrada in almacen::leer(&ruta)? {
+                println!("{entrada}");
+            }
+        }
+    }
+    Ok(())
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    match cli.comando {
-        Comando::Add { texto } => {
-            let Some(texto) = unir_texto(&texto) else {
-                eprintln!("Error: el texto de la entrada no puede estar vacío.");
-                return ExitCode::FAILURE;
-            };
-            let entrada = diario::Entrada::nueva(texto);
-            println!("{entrada}");
+    match ejecutar(cli.comando) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(err) => {
+            eprintln!("Error: {err}");
+            ExitCode::FAILURE
         }
-        Comando::List => println!("Mostrando entradas del diario..."),
     }
-    ExitCode::SUCCESS
 }
 
 #[cfg(test)]
