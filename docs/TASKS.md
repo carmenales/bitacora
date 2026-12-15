@@ -12,8 +12,8 @@ Cada tarea está pensada para una sesión de 1-2 horas y va en su propia rama.
 ## Fase 1. Diario
 - [x] **T04** Comandos `add` y `list` con `clap`, sin guardar. *Hecho cuando:* `--help` los muestra.
 - [x] **T05** Modelo de entrada (texto y fecha) con `chrono`. *Hecho cuando:* tiene un test.
-- [ ] **T06** Guardar y leer en fichero, ruta según `BITA_DATA`. *Hecho cuando:* las notas persisten.
-- [ ] **T07** Manejo de errores sin `unwrap`. *Hecho cuando:* los fallos dan un mensaje claro.
+- [x] **T06** Guardar y leer en fichero, ruta según `BITA_DATA`. *Hecho cuando:* las notas persisten.
+- [x] **T07** Manejo de errores sin `unwrap`. *Hecho cuando:* los fallos dan un mensaje claro.
 - [ ] **T08** `list --fecha`. *Hecho cuando:* filtra por día y tiene tests.
 - [ ] **T09** Comandos `delete` y `update`.
 
