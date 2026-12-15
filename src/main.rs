@@ -1,48 +1,30 @@
 use std::error::Error;
 use std::process::ExitCode;
 
-use clap::{Parser, Subcommand};
+use clap::Parser;
 
 mod almacen;
+mod cli;
 mod config;
 mod diario;
 
-#[derive(Parser)]
-#[command(version, about)]
-struct Cli {
-    #[command(subcommand)]
-    comando: Comando,
-}
-
-#[derive(Subcommand)]
-enum Comando {
-    /// Añade una entrada al diario
-    Add {
-        #[arg(required = true)]
-        texto: Vec<String>,
-    },
-    /// Muestra las entradas
-    List,
-}
-
-/// Une las palabras; devuelve None si no queda texto.
-fn unir_texto(palabras: &[String]) -> Option<String> {
-    let unido = palabras.join(" ");
-    let limpio = unido.trim();
-    (!limpio.is_empty()).then(|| limpio.to_string())
-}
+use cli::{Cli, Comando};
 
 fn ejecutar(comando: Comando) -> Result<(), Box<dyn Error>> {
     let config = config::cargar_configuracion()?;
     let ruta = config.path.join(config.file);
     match comando {
         Comando::Add { texto } => {
-            let texto = unir_texto(&texto).ok_or("el texto no puede estar vacío")?;
+            let texto = diario::unir_texto(&texto).ok_or("el texto no puede estar vacío")?;
             almacen::guardar(&ruta, &diario::Entrada::nueva(texto))?;
             println!("Anotado.");
         }
-        Comando::List => {
-            for entrada in almacen::leer(&ruta)? {
+        Comando::List { fecha } => {
+            let entradas = diario::filtrar_por_fecha(almacen::leer(&ruta)?, fecha);
+            if entradas.is_empty() {
+                println!("No hay entradas.");
+            }
+            for entrada in entradas {
                 println!("{entrada}");
             }
         }
@@ -58,21 +40,5 @@ fn main() -> ExitCode {
             eprintln!("Error: {err}");
             ExitCode::FAILURE
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn une_las_palabras() {
-        let palabras = ["cambiada".to_string(), "pantalla".to_string()];
-        assert_eq!(unir_texto(&palabras), Some("cambiada pantalla".to_string()));
-    }
-
-    #[test]
-    fn rechaza_solo_espacios() {
-        assert_eq!(unir_texto(&["   ".to_string()]), None);
     }
 }
