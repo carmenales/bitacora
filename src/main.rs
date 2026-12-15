@@ -1,7 +1,5 @@
 use std::error::Error;
-use std::path::PathBuf;
 use std::process::ExitCode;
-use std::{env, fs, io};
 
 use clap::{Parser, Subcommand};
 
