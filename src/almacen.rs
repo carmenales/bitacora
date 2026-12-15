@@ -163,7 +163,7 @@ mod tests {
     }
 
     #[test]
-    fn ficher_sin_salto_de_linea_final() {
+    fn fichero_sin_salto_de_linea_final() {
         let ruta = ruta_de_prueba("sin_salto");
         fs::write(&ruta, "## 2026-12-14\n\n- 09:00 primera").unwrap();
         guardar(&ruta, &entrada_en(2026, 12, 14, 18, 30, "segunda")).unwrap();
