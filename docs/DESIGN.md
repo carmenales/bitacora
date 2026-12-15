@@ -1,6 +1,4 @@
-# Diseño de Bitácora 
-
-Estado: `borrador` 
+# Diseño de Bitácora
 
 ## 1. Ejemplos de uso
 
@@ -8,10 +6,10 @@ Estado: `borrador`
 > bita add "Cambiada pantalla en Registro"
 Anotado.
 
-> bita list
-2026-12-14 09:12  Cambiada pantalla en Registro
+> bita list --fecha 14-12-2026
+14-12-2026 09:12  Cambiada pantalla en Registro
 
-> bita proc start equipo-nuevo --departamento registro
+> bita proc start equipo-nuevo --departamento registro   (previsto)
 [ ] 1. Unir al dominio
 [ ] 2. Instalar software base
 [ ] 3. Crear accesos directos del departamento
@@ -21,39 +19,49 @@ Los pasos del ejemplo son inventados.
 
 ## 2. Modelo de datos
 
-| Tipo | Campos |
-|---|---|
-| `Entrada` | fecha y hora, texto |
-| `Plantilla` | nombre, pasos comunes, departamentos |
-| `Departamento` | nombre, pasos extra |
-| `Paso` | descripción, nota opcional |
-| `Checklist` | plantilla, departamento, fecha de inicio, pasos hechos |
+| Tipo | Campos | Estado |
+|---|---|---|
+| `Entrada` | fecha y hora, texto | hecho |
+| `Config` | carpeta, nombre de fichero | hecho |
+| `Plantilla` | nombre, pasos comunes, departamentos | previsto |
+| `Departamento` | nombre, pasos extra | previsto |
+| `Paso` | descripción, nota opcional | previsto |
+| `Checklist` | plantilla, departamento, fecha de inicio, pasos hechos | previsto |
 
 ## 3. Componentes
 
 ```mermaid
 flowchart LR
-    CLI[cli] --> D[diario]
-    CLI --> P[procedimientos]
-    D --> A[almacen: trait]
-    P --> A
-    A --> F[(fichero, luego SQLite)]
+    M[main] --> C[cli]
+    M --> D[diario]
+    M --> A[almacen]
+    M --> K[config]
+    A --> F[(diario.md)]
+    K --> T[(bita.toml)]
 ```
 
-- `cli`: interpreta los comandos y muestra resultados.
-- `diario` y `procedimientos`: lógica, sin saber cómo se guarda.
-- `almacen`: lectura y escritura.
+- `cli`: define qué acepta el programa (`clap`), incluido el parser de fechas.
+- `main`: lee la configuración, ejecuta cada comando y decide el código de salida.
+- `diario`: `Entrada`, unir texto y filtrar por fecha, sin saber cómo se guarda.
+- `almacen`: lee y escribe el Markdown.
+- `config`: carga `bita.toml`.
 
-## 4. Decisiones
+## 4. Formato del diario
+
+Markdown, una cabecera `## AAAA-MM-DD` por día y una línea `- HH:MM texto` por entrada. Las líneas que no se entienden se ignoran con un aviso, y no se pierden porque añadir no reescribe el fichero.
+
+## 5. Decisiones
 
 - **CLI primero:** menos que aprender a la vez.
-- **Datos fuera del repo** (`BITA_DATA`): privacidad.
-- **Plantillas en TOML:** se editan a mano.
-- **Diario en JSON Lines:** una entrada por línea, fácil de añadir.
-- **SQLite en la fase 3:** cuando haga falta buscar.
+- **Configuración en `bita.toml`** junto al programa, con valores por defecto si no existe.
+- **Markdown en vez de JSON:** legible y editable a mano, y un error en una línea no estropea el resto.
+- **Fechas:** se aceptan `DD-MM-AAAA` y `AAAA-MM-DD`; se muestran como `DD-MM-AAAA` y se guardan como `AAAA-MM-DD`.
+- **Errores:** las funciones devuelven `Result` y solo `main` decide cómo mostrarlos.
+- **Plantillas en TOML:** se editan a mano (previsto).
 
-## 5. Por decidir
+## 6. Por decidir
 
-- ¿Puede haber pasos opcionales?
-- ¿Varias checklists abiertas a la vez? Si es así, `proc check` necesita saber cuál.
-- ¿Se pueden editar o borrar entradas del diario?
+- ¿Hace falta SQLite o basta buscar en el texto? Decidir al llegar a T13.
+- ¿Pasos opcionales en las plantillas?
+- ¿Varias checklists abiertas a la vez? Entonces `proc check` necesita saber cuál.
+- ¿Se pueden editar o borrar entradas desde el programa, o solo a mano?
