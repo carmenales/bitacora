@@ -2,7 +2,7 @@ use chrono::NaiveDate;
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
-#[command(version, about)]
+#[command(version, about, arg_required_else_help = true)]
 pub struct Cli {
     #[command(subcommand)]
     pub comando: Comando,
@@ -11,11 +11,19 @@ pub struct Cli {
 #[derive(Subcommand)]
 pub enum Comando {
     /// Añade una entrada al diario
+    #[command(
+        arg_required_else_help = true,
+        after_help = "Ejemplo: bita add \"texto de la entrada\""
+    )]
     Add {
         #[arg(required = true)]
         texto: Vec<String>,
     },
     /// Elimina una entrada del diario
+    #[command(
+        arg_required_else_help = true,
+        after_help = "Ejemplo: bita delete 16-12-2026 3"
+    )]
     Delete {
         /// Día de la entrada (DD-MM-AAAA o AAAA-MM-DD)
         #[arg(value_name = "FECHA", value_parser = parsear_fecha)]
@@ -24,12 +32,20 @@ pub enum Comando {
         indice: usize,
     },
     /// Muestra las entradas
+    #[command(
+        arg_required_else_help = true,
+        after_help = "Ejemplo: bita list --fecha 16-12-2026"
+    )]
     List {
         /// Solo las de un día (DD-MM-AAAA o AAAA-MM-DD)
         #[arg(long, value_name = "FECHA", value_parser = parsear_fecha)]
         fecha: Option<NaiveDate>,
     },
     /// Cambia el texto de una entrada del diario
+    #[command(
+        arg_required_else_help = true,
+        after_help = "Ejemplo: bita update 16-12-2026 3 \"texto nuevo\""
+    )]
     Update {
         /// Día de la entrada (DD-MM-AAAA o AAAA-MM-DD)
         #[arg(value_name = "FECHA", value_parser = parsear_fecha)]
