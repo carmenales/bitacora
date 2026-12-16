@@ -19,14 +19,26 @@ fn ejecutar(comando: Comando) -> Result<(), Box<dyn Error>> {
             almacen::guardar(&ruta, &diario::Entrada::nueva(texto))?;
             println!("Anotado.");
         }
+        Comando::Delete { fecha, indice } => {
+            almacen::eliminar(&ruta, fecha, indice)?;
+            println!("Entrada eliminada.");
+        }
         Comando::List { fecha } => {
             let entradas = diario::filtrar_por_fecha(almacen::leer(&ruta)?, fecha);
             if entradas.is_empty() {
                 println!("No hay entradas.");
+            } else {
+                print!("{}", diario::lista_por_dias(&entradas));
             }
-            for entrada in entradas {
-                println!("{entrada}");
-            }
+        }
+        Comando::Update {
+            fecha,
+            indice,
+            texto,
+        } => {
+            let texto = diario::unir_texto(&texto).ok_or("el texto no puede estar vacío")?;
+            almacen::actualizar(&ruta, fecha, indice, &texto)?;
+            println!("Entrada actualizada.");
         }
     }
     Ok(())
