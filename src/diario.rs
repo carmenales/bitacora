@@ -46,6 +46,31 @@ pub fn filtrar_por_fecha(entradas: Vec<Entrada>, fecha: Option<NaiveDate>) -> Ve
     }
 }
 
+/// Texto de la lista: una cabecera por día y las entradas numeradas desde 1.
+pub fn lista_por_dias(entradas: &[Entrada]) -> String {
+    let mut salida = String::new();
+    let mut dia_actual = None;
+    let mut numero = 0;
+    for e in entradas {
+        let dia = e.fecha_hora.date_naive();
+        if dia_actual != Some(dia) {
+            if dia_actual.is_some() {
+                salida.push('\n');
+            }
+            salida.push_str(&format!("{}\n", dia.format("%d-%m-%Y")));
+            dia_actual = Some(dia);
+            numero = 0;
+        }
+        numero += 1;
+        salida.push_str(&format!(
+            "  {numero}) {}  {}\n",
+            e.fecha_hora.format("%H:%M"),
+            e.texto
+        ));
+    }
+    salida
+}
+
 #[cfg(test)]
 mod tests {
     use chrono::TimeZone;
@@ -110,5 +135,18 @@ mod tests {
     fn fecha_sin_entradas_devuelve_vacio() {
         let entradas = vec![entrada_en(1, "uno")];
         assert!(filtrar_por_fecha(entradas, dia(3)).is_empty());
+    }
+
+    #[test]
+    fn lista_agrupa_por_dia_y_numera() {
+        let entradas = [
+            entrada_en(1, "uno"),
+            entrada_en(1, "dos"),
+            entrada_en(2, "tres"),
+        ];
+        assert_eq!(
+            lista_por_dias(&entradas),
+            "01-01-2024\n  1) 12:00  uno\n  2) 12:00  dos\n\n02-01-2024\n  1) 12:00  tres\n"
+        );
     }
 }
