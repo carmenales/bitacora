@@ -15,7 +15,7 @@ Cada tarea está pensada para una sesión de 1-2 horas y va en su propia rama.
 - [x] **T06** Guardar y leer en fichero, ruta según `BITA_DATA`. *Hecho cuando:* las notas persisten.
 - [x] **T07** Manejo de errores sin `unwrap`. *Hecho cuando:* los fallos dan un mensaje claro.
 - [x] **T08** `list --fecha`. *Hecho cuando:* filtra por día y tiene tests.
-- [ ] **T09** Comandos `delete` y `update`.
+- [x] **T09** Comandos `delete` y `update`.
 
 ## Fase 2. Procedimientos
 - [ ] **T10** Formato de plantilla (TOML) y un ejemplo inventado.
