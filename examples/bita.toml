@@ -1,0 +1,4 @@
+# bita.toml (todo es opcional)
+path = '.\'
+file = 'diario.md'
+templates = 'plantillas'          # o una ruta absoluta, por ejemplo una carpeta compartida
