@@ -1,0 +1,23 @@
+nombre = "equipo-nuevo"
+descripcion = "Preparar un equipo para una persona nueva"
+
+[[pasos]]
+texto = "Unir el equipo al dominio"
+
+[[pasos]]
+texto = "Poner contraseña al equipo local"
+
+[[pasos]]
+texto = "Instalar el software base"
+nota = "La lista está en la carpeta de red de instaladores"
+
+[[pasos]]
+texto = "Dar de alta al usuario en la impresora"
+nota = "Mirar antes la IP. Se da de alta sin email y luego se añade"
+
+[[pasos]]
+texto = "Configurar la autenticación en el equipo del usuario"
+nota = "Preferencias de impresión, autenticación"
+
+[[departamentos.registro.pasos]]
+texto = "Crear acceso directo a la aplicación de registro"

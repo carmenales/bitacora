@@ -18,19 +18,20 @@ Cada tarea está pensada para una sesión de 1-2 horas y va en su propia rama.
 - [x] **T09** Comandos `delete` y `update`.
 
 ## Fase 2. Procedimientos
-- [ ] **T10** Formato de plantilla (TOML) y un ejemplo inventado.
-- [ ] **T11** `proc list` y lectura de plantillas.
-- [ ] **T12** `proc start` con extras por departamento.
-- [ ] **T13** `proc check` y estado guardado.
+- [x] **T10** Estructuras `Plantilla`, `Paso` y `Departamento` y carga desde TOML. *Hecho cuando:* `plantillas/equipo-nuevo.toml` se lee y hay tests.
+- [ ] **T11** Leer todas las plantillas de `plantillas/` en la carpeta de datos. *Hecho cuando:* un fichero mal formado da un error que dice cuál es.
+- [ ] **T12** `bita proc list`. *Hecho cuando:* muestra nombre y descripción de cada plantilla.
+- [ ] **T13** `bita proc start <plantilla> [--departamento X]`. *Hecho cuando:* crea y guarda una checklist con los pasos comunes y los del departamento.
+- [ ] **T14** `bita proc show` y `bita proc check <n>`. *Hecho cuando:* se ve el estado y se marca o desmarca un paso.
 
 ## Fase 3. Búsqueda
-- [ ] **T14** Migrar el diario y el estado a SQLite (`rusqlite`).
-- [ ] **T15** `buscar` en diario y procedimientos.
-- [ ] **T16** Etiquetas de equipo y departamento.
+- [ ] **T15** Migrar el diario y el estado a SQLite (`rusqlite`).
+- [ ] **T16** `buscar` en diario y procedimientos.
+- [ ] **T17** Etiquetas de equipo y departamento.
 
 ## Fase 4. Interfaz
-- [ ] **T17** Pantalla principal con `ratatui`.
-- [ ] **T18** Marcar checklists desde la interfaz.
+- [ ] **T18** Pantalla principal con `ratatui`.
+- [ ] **T19** Marcar checklists desde la interfaz.
 
 ## Fase 5. Extras
 - [ ] Exportar a Markdown, copias de seguridad, compartir plantillas.

@@ -32,10 +32,7 @@ pub enum Comando {
         indice: usize,
     },
     /// Muestra las entradas
-    #[command(
-        arg_required_else_help = true,
-        after_help = "Ejemplo: bita list --fecha 16-12-2026"
-    )]
+    #[command(after_help = "Ejemplo: bita list")]
     List {
         /// Solo las de un día (DD-MM-AAAA o AAAA-MM-DD)
         #[arg(long, value_name = "FECHA", value_parser = parsear_fecha)]

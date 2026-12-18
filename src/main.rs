@@ -7,6 +7,7 @@ mod almacen;
 mod cli;
 mod config;
 mod diario;
+mod procedimientos;
 
 use cli::{Cli, Comando};
 
