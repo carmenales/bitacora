@@ -1,121 +1,120 @@
+use std::collections::HashMap;
+
 use serde::Deserialize;
 
-#[derive(Deserialize, Debug, Clone)]
-#[serde(default)]
-pub struct Pasos {
+#[derive(Deserialize, Debug, Clone, PartialEq)]
+pub struct Paso {
     pub texto: String,
-    pub nota: String,
+    pub nota: Option<String>,
 }
 
-#[derive(Deserialize, Debug, Clone)]
-#[serde(default)]
+#[derive(Deserialize, Debug, Clone, PartialEq)]
 pub struct Departamento {
-    pub pasos: Vec<Pasos>,
+    pub pasos: Vec<Paso>,
 }
 
 #[derive(Deserialize, Debug, Clone)]
-#[serde(default)]
 pub struct Plantilla {
     pub nombre: String,
+    #[serde(default)]
     pub descripcion: String,
-    pub pasos: Vec<Pasos>,
-    pub departamentos: Vec<String>,
+    #[serde(default)]
+    pub pasos: Vec<Paso>,
+    #[serde(default)]
+    pub departamentos: HashMap<String, Departamento>,
 }
 
-fn cargar_plantilla(texto: &str) -> Result<Plantilla, toml::de::Error> {
+pub fn cargar_plantilla(texto: &str) -> Result<Plantilla, toml::de::Error> {
     toml::from_str(texto)
 }
 
 #[cfg(test)]
 mod tests {
-    use chrono::TimeZone;
-
     use super::*;
 
-    fn cargar_plantilla() -> Plantilla {
-        let texto = r#"
-            nombre = "Plantilla de prueba"
-            descripcion = "Descripción de prueba"
+    const EJEMPLO: &str = include_str!("../plantillas/equipo-nuevo.toml");
 
-            [[pasos]]
-            texto = "Paso 1"
-            nota = "Nota del paso 1"
-
-            [[pasos]]
-            texto = "Paso 2"
-            nota = "Nota del paso 2"
-
-            [[departamentos]]
-            pasos = [
-                { texto = "Paso A", nota = "Nota del paso A" },
-                { texto = "Paso B", nota = "Nota del paso B" }
-            ]
-        "#;
-
-        cargar_plantilla(texto).unwrap()
-    }
-
-    fn paso(texto: &str, nota: &str) -> Pasos {
-        Pasos {
+    fn paso(texto: &str, nota: Option<&str>) -> Paso {
+        Paso {
             texto: texto.to_string(),
-            nota: nota.to_string(),
+            nota: nota.map(str::to_string),
         }
     }
 
     #[test]
-    fn carga_plantilla_correctamente() {
-        let plantilla = cargar_plantilla();
-        assert_eq!(plantilla.nombre, "Plantilla de prueba");
+    fn carga_el_ejemplo_del_repositorio() {
+        let plantilla = cargar_plantilla(EJEMPLO).unwrap();
+        assert_eq!(plantilla.nombre, "equipo-nuevo");
+        assert_eq!(plantilla.pasos.len(), 5);
+        assert!(plantilla.pasos[0].nota.is_none());
+        assert!(plantilla.pasos[2].nota.is_some());
+        assert_eq!(plantilla.departamentos["registro"].pasos.len(), 1);
+    }
+
+    #[test]
+    fn carga_pasos_y_departamentos() {
+        let texto = r#"
+            nombre = "Prueba"
+            descripcion = "Descripción de prueba"
+
+            [[pasos]]
+            texto = "Paso 1"
+            nota = "Nota 1"
+
+            [[pasos]]
+            texto = "Paso 2"
+
+            [[departamentos.registro.pasos]]
+            texto = "Paso A"
+            nota = "Nota A"
+
+            [[departamentos.rrhh.pasos]]
+            texto = "Paso B"
+        "#;
+        let plantilla = cargar_plantilla(texto).unwrap();
         assert_eq!(plantilla.descripcion, "Descripción de prueba");
-        assert_eq!(plantilla.pasos.len(), 2);
-        assert_eq!(plantilla.pasos[0], paso("Paso 1", "Nota del paso 1"));
-        assert_eq!(plantilla.pasos[1], paso("Paso 2", "Nota del paso 2"));
-        assert_eq!(plantilla.departamentos.len(), 1);
         assert_eq!(
-            plantilla.departamentos[0].pasos,
-            vec![paso("Paso A", "Nota del paso A"), paso("Paso B", "Nota del paso B")]
+            plantilla.pasos,
+            vec![paso("Paso 1", Some("Nota 1")), paso("Paso 2", None)]
+        );
+        assert_eq!(plantilla.departamentos.len(), 2);
+        assert_eq!(
+            plantilla.departamentos["registro"].pasos,
+            vec![paso("Paso A", Some("Nota A"))]
+        );
+        assert_eq!(
+            plantilla.departamentos["rrhh"].pasos,
+            vec![paso("Paso B", None)]
         );
     }
 
     #[test]
-    fn carga_plantilla_vacia() {
-        let texto = r#"
-            nombre = "Plantilla vacía"
-            descripcion = "Sin pasos ni departamentos"
-        "#;
-
-        let plantilla = cargar_plantilla(texto).unwrap();
-        assert_eq!(plantilla.nombre, "Plantilla vacía");
-        assert_eq!(plantilla.descripcion, "Sin pasos ni departamentos");
+    fn solo_el_nombre_es_obligatorio() {
+        let plantilla = cargar_plantilla(r#"nombre = "Mínima""#).unwrap();
+        assert_eq!(plantilla.nombre, "Mínima");
+        assert_eq!(plantilla.descripcion, "");
         assert!(plantilla.pasos.is_empty());
         assert!(plantilla.departamentos.is_empty());
     }
 
     #[test]
-    fn plantilla_sin_nombre_devuelve_error() {
-        let texto = r#"
-            descripcion = "Falta el nombre"
-        "#;
-
-        let resultado = cargar_plantilla(texto);
-        assert!(resultado.is_err());
+    fn sin_nombre_da_error() {
+        assert!(cargar_plantilla(r#"descripcion = "Falta el nombre""#).is_err());
     }
 
     #[test]
-    fn plantilla_sin_departamento(){
+    fn un_paso_sin_texto_da_error() {
         let texto = r#"
-            nombre = "Plantilla sin departamento"
-            descripcion = "Solo pasos"
+            nombre = "Prueba"
 
             [[pasos]]
-            texto = "Paso 1"
-            nota = "Nota del paso 1"
+            nota = "Solo nota"
         "#;
+        assert!(cargar_plantilla(texto).is_err());
+    }
 
-        let plantilla = cargar_plantilla(texto).unwrap();
-        assert_eq!(plantilla.nombre, "Plantilla sin departamento");
-        assert_eq!(plantilla.descripcion, "Solo pasos");
-        assert_eq!(plantilla.pasos.len(), 1);
-        assert_eq!(plantilla.departamentos.len(), 0);
+    #[test]
+    fn toml_mal_formado_da_error() {
+        assert!(cargar_plantilla("esto no es toml").is_err());
     }
 }
